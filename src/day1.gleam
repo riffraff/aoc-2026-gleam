@@ -1,6 +1,7 @@
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
+import gleam/pair
 import gleam/option.{None, Some}
 import gleam/order.{type Order}
 import gleam/string
@@ -27,8 +28,8 @@ fn run(input: String, compare: fn(#(Int, Int), #(Int, Int)) -> Order) -> Int {
   |> dict.to_list
   |> list.sort(compare)
   |> list.take(3)
-  |> list.map(fn(pair) { pair.0 })
-  |> list.fold(1, fn(a, b) { a * b })
+  |> list.map(pair.first)
+  |> int.product
 }
 
 pub fn run_easy(input: String) -> Int {
