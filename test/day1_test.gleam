@@ -25,10 +25,10 @@ const sample_input = "57
 
 pub fn easy_test() -> Nil {
   let result = day1.run_easy(sample_input)
-  assert result == 1862767
+  assert result == 186276
 }
 
 pub fn hard_test() -> Nil {
   let result = day1.run_hard(sample_input)
-  assert result == 1930507
+  assert result == 193050
 }

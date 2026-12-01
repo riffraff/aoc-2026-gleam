@@ -2,17 +2,12 @@ import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
 import gleam/pair
-import gleam/option.{None, Some}
+import gleam/option
 import gleam/order.{type Order}
 import gleam/string
 
 fn tally(ints: List(Int)) -> Dict(Int, Int) {
-  let inc = fn(x) {
-    case x {
-      Some(i) -> i + 1
-      None -> 0
-    }
-  }
+  let inc = fn(x) { option.unwrap(x, 0) + 1 }
   let update = fn(counts, el) { dict.upsert(counts, el, inc) }
   list.fold(ints, dict.new(), update)
 }
