@@ -1,5 +1,6 @@
 import argv
 import day1
+import day2
 import gleam/int
 import simplifile
 
@@ -20,6 +21,10 @@ pub fn main() -> Nil {
     "1" -> {
       puts(day1.run_easy(input))
       puts(day1.run_hard(input))
+    }
+    "2" -> {
+      puts(day2.run_easy(input))
+      puts(day2.run_hard(input))
     }
     _ -> {
       puts("plz provide day")

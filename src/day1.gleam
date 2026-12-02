@@ -1,9 +1,9 @@
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
-import gleam/pair
 import gleam/option
 import gleam/order.{type Order}
+import gleam/pair
 import gleam/string
 
 fn tally(ints: List(Int)) -> Dict(Int, Int) {

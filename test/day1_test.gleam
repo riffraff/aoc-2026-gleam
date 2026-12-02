@@ -1,6 +1,7 @@
 import day1
 
-const sample_input = "57
+const sample_input =
+  "57
 57
 55
 57
@@ -25,10 +26,10 @@ const sample_input = "57
 
 pub fn easy_test() -> Nil {
   let result = day1.run_easy(sample_input)
-  assert result == 186276
+  assert result == 186_276
 }
 
 pub fn hard_test() -> Nil {
   let result = day1.run_hard(sample_input)
-  assert result == 193050
+  assert result == 193_050
 }
