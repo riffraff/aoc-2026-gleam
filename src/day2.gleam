@@ -1,3 +1,5 @@
+import gleam/int
+import gleam/list
 import gleam/string
 
 pub fn parse(input: String) -> List(UtfCodepoint) {
@@ -8,13 +10,7 @@ fn run_helper(program: List(UtfCodepoint), state: State) -> State {
   case program {
     [] -> state
     [head, ..rest] -> {
-      echo "head"
-      echo string.from_utf_codepoints([head])
-      echo "state"
-      echo state
       let new_state = move(head, state)
-      echo "new state"
-      echo new_state
       run_helper(rest, new_state)
     }
   }
@@ -27,8 +23,38 @@ pub fn run_easy(input: String) -> Int {
   final_state.steps_taken
 }
 
-pub fn run_hard(_input: String) -> Int {
-  1
+pub fn run_hard(input: String) -> Int {
+  let program = string.to_utf_codepoints(input)
+  let colors = string.to_utf_codepoints("roygbv")
+  let ordered_program =
+    list.sort(program, fn(a, b) {
+      int.compare(ordering_index(a, colors), ordering_index(b, colors))
+    })
+  let state = State(segment: Roygbv, steps_taken: 0)
+  let final_state = run_helper(ordered_program, state)
+  final_state.steps_taken
+}
+
+fn ordering_index(needle: UtfCodepoint, colors: List(UtfCodepoint)) -> Int {
+  case color_index(needle, colors, 0) {
+    0 -> 0
+    index -> 6 - index
+  }
+}
+
+fn color_index(
+  needle: UtfCodepoint,
+  colors: List(UtfCodepoint),
+  index: Int,
+) -> Int {
+  case colors {
+    [] -> panic as "Program contains a character outside roygbv"
+    [head, ..rest] ->
+      case head == needle {
+        True -> index
+        False -> color_index(needle, rest, index + 1)
+      }
+  }
 }
 
 pub type Segment {
@@ -52,10 +78,7 @@ fn rotate(state: Segment) -> Segment {
 }
 
 pub type State {
-  State(
-    segment: Segment,
-    steps_taken: Int
-  )
+  State(segment: Segment, steps_taken: Int)
 }
 
 fn next_waypoint(segment: Segment) -> UtfCodepoint {
@@ -82,4 +105,3 @@ pub fn move(needle: UtfCodepoint, state: State) -> State {
     _ -> move(needle, State(rotate(segment), steps_taken + 1))
   }
 }
-
