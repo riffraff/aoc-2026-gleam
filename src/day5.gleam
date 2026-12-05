@@ -1,6 +1,5 @@
 import gleam/int
 import gleam/list
-import gleam/set.{type Set}
 import gleam/string
 import gleam/result
 
@@ -19,6 +18,36 @@ fn parse_int(s: String) -> Int {
     Ok(i) -> i
     Error(_) -> {
       panic as { "Invalid integer: '" <> s <> "'" }
+    }
+  }
+}
+
+pub fn to_digits(int: Int) -> List(Int) {
+  let str = int.to_string(int)
+  let chars = string.split(str, "")
+  list.map(chars, parse_int)
+}
+
+pub fn from_digits(digits: List(Int)) -> Int {
+  let str = list.map(digits, int.to_string) |> string.join("")
+  parse_int(str)
+}
+
+
+pub fn product(a: List(type_a), b: List(type_b), with: fn(type_a, type_b) -> List(type_c)) {
+  list.flat_map(a, fn(x) { list.map(b, fn(y) { with(x, y) }) })
+}
+
+pub fn all_permutations(
+  items: List(anything),
+  max: Int,
+) -> List(List(anything)) {
+  case max {
+    1 -> list.map(items, fn(item) { [item] })
+    _ -> {
+      let perms = all_permutations(items, max - 1)
+      let new_perms = product(items, perms, fn(item, p) { list.append(p, [item]) })
+      list.append(perms, new_perms)
     }
   }
 }
@@ -42,24 +71,6 @@ pub fn parse(input: String) -> List(Op) {
   list.map(ops, parse_op)
 }
 
-pub fn replace_digit(digit: Int, a: Int, b: Int) -> Int {
-  case digit {
-    _ if digit == a -> b
-    _ -> digit
-  }
-}
-
-pub fn to_digits(int: Int) -> List(Int) {
-  let str = int.to_string(int)
-  let chars = string.split(str, "")
-  list.map(chars, parse_int)
-}
-
-pub fn from_digits(digits: List(Int)) -> Int {
-  let str = list.map(digits, int.to_string) |> string.join("")
-  parse_int(str)
-}
-
 pub fn run_op(op: Op, display: List(Int)) -> List(Int) {
   case op {
     Append(n) if display == [0] -> [n]
@@ -77,7 +88,14 @@ pub fn run_op(op: Op, display: List(Int)) -> List(Int) {
     Multiply(n) -> {
       from_digits(display) |> fn(value) { value * n } |> to_digits
     }
-    Replace(a, b) -> list.map(display, replace_digit(_, a, b))
+    Replace(a, b) -> {
+      list.map(display, fn(digit) {
+        case digit {
+          _ if digit == a -> b
+          _ -> digit
+        }
+      })
+    }
     Octal -> {
       from_digits(display)
       |> fn(value) { int.to_base_string(value, 8) }
@@ -94,35 +112,6 @@ pub fn process(ops: List(Op), display: List(Int)) -> List(Int) {
     [op, ..rest] -> {
       process(rest, run_op(op, display))
     }
-  }
-}
-
-pub fn all_permutations(
-  items: List(anything),
-  max: Int,
-) -> List(List(anything)) {
-  case max {
-    1 -> list.map(items, fn(item) { [item] })
-    _ -> {
-      let perms = all_permutations(items, max - 1)
-      let new_perms: List(List(List(anything))) =
-        list.map(items, fn(item) {
-          list.map(perms, fn(p) { list.append(p, [item]) })
-        })
-      let mergeable: List(List(anything)) = list.flatten(new_perms)
-      list.append(perms, mergeable)
-    }
-  }
-}
-
-pub fn op_to_string(op: Op) -> String {
-  case op {
-    Octal -> "[oct]"
-    Backspace -> "[bksp]"
-    Divide(n) -> "[/" <> int.to_string(n) <> "]"
-    Multiply(n) -> "[*" <> int.to_string(n) <> "]"
-    Append(n) -> "[" <> int.to_string(n) <> "]"
-    Replace(a, b) -> "[" <> int.to_string(a) <> "->" <> int.to_string(b) <> "]"
   }
 }
 
@@ -161,9 +150,6 @@ pub fn run_hard_helper(
 pub fn run_hard(input: String) -> Int {
   let ops = parse(input)
   let results = run_hard_helper([[0]], ops)
-  list.map(results, fn(digits) {
-    let int_strings = list.map(digits, int.to_string)
-    parse_int(string.join(int_strings, ""))
-  })
+  list.map(results, from_digits)
   |> int.sum()
 }
