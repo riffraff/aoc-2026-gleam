@@ -82,7 +82,7 @@ pub fn run_op(op: Op, display: List(Int)) -> List(Int) {
       from_digits(display)
       |> fn(value) { int.to_base_string(value, 8) }
       |> result.unwrap("Invalid octal conversion")
-      |> fn(str) { string.split(str, "") }
+      |> string.split("")
       |> list.map(parse_int)
     }
   }
