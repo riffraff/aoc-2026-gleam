@@ -1,7 +1,7 @@
 import gleam/int
-import gleam/string
 import gleam/list
 import gleam/set.{type Set}
+import gleam/string
 
 pub type Op {
   Octal
@@ -47,6 +47,17 @@ pub fn replace_digit(digit: Int, a: Int, b: Int) -> Int {
   }
 }
 
+pub fn to_digits(int: Int) -> List(Int) {
+  let str = int.to_string(int)
+  let chars = string.split(str, "")
+  list.map(chars, to_i)
+}
+
+pub fn from_digits(digits: List(Int)) -> Int {
+  let str = list.map(digits, int.to_string) |> string.join("")
+  to_i(str)
+}
+
 pub fn run_op(op: Op, display: List(Int)) -> List(Int) {
   case op {
     Append(n) if display == [0] -> [n]
@@ -58,22 +69,12 @@ pub fn run_op(op: Op, display: List(Int)) -> List(Int) {
         _ -> disp
       }
     }
-    Divide(n) -> {
-      let int_strings = list.map(display, int.to_string)
-      let current_value = to_i(string.join(int_strings, ""))
-      let next_value = current_value / n
-      list.map(string.split(int.to_string(next_value), ""), to_i)
-    }
-    Multiply(n) -> {
-      let int_strings = list.map(display, int.to_string)
-      let current_value = to_i(string.join(int_strings, ""))
-      let next_value = current_value * n
-      list.map(string.split(int.to_string(next_value), ""), to_i)
-    }
+    Divide(n) ->  from_digits(display) |> fn(value) { value / n } |> to_digits
+
+    Multiply(n) -> from_digits(display) |> fn(value) { value * n } |> to_digits
     Replace(a, b) -> list.map(display, replace_digit(_, a, b))
     Octal -> {
-      let int_strings = list.map(display, int.to_string)
-      let current_value = to_i(string.join(int_strings, ""))
+      let current_value = from_digits(display)
       let assert Ok(next_value) = int.to_base_string(current_value, 8)
       list.map(string.split(next_value, ""), to_i)
     }
@@ -122,23 +123,26 @@ pub fn run_easy(input: String) -> Int {
   let ops = parse(input)
   let sequences = all_permutations(ops, 3)
   sequences
-    |> list.unique()
-    |> list.map(fn(seq) {
-      let result = process(seq, [0])
-      let int_strings = list.map(result, int.to_string)
-      to_i(string.join(int_strings, ""))
-    })
-    |> list.unique()
-    |> int.sum()
+  |> list.unique()
+  |> list.map(fn(seq) {
+    let result = process(seq, [0])
+    let int_strings = list.map(result, int.to_string)
+    to_i(string.join(int_strings, ""))
+  })
+  |> list.unique()
+  |> int.sum()
 }
 
-pub fn run_hard_helper(results: List(List(Int)), ops: List(Op)) -> List(List(Int)) {
-  let new_results = list.flat_map(results, fn(digits) {
-    list.map(ops, fn(op) {
-      run_op(op, digits)
+pub fn run_hard_helper(
+  results: List(List(Int)),
+  ops: List(Op),
+) -> List(List(Int)) {
+  let new_results =
+    list.flat_map(results, fn(digits) {
+      list.map(ops, fn(op) { run_op(op, digits) })
     })
-  })
-  let merged = list.append(results, new_results)
+  let merged =
+    list.append(results, new_results)
     |> list.unique()
     |> list.filter(fn(digits) { list.length(digits) <= 4 })
   case list.length(merged) == list.length(results) {

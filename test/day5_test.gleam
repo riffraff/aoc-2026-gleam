@@ -3,7 +3,7 @@ import gleam/set
 
 const sample_input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
-pub fn parse_testx() -> Nil {
+pub fn parse_test() -> Nil {
   let ops = day5.parse(sample_input)
   assert ops
     == [
@@ -16,7 +16,7 @@ pub fn parse_testx() -> Nil {
     ]
 }
 
-pub fn process_testx() -> Nil {
+pub fn process_test() -> Nil {
   let ops = [Append(9), Backspace, Multiply(9)]
   let display = day5.process(ops, [0])
   assert display == [0]
@@ -37,7 +37,7 @@ pub fn process_testx() -> Nil {
   assert display == [3]
 }
 
-pub fn all_permutations_testx() -> Nil {
+pub fn all_permutations_test() -> Nil {
   let perms = day5.all_permutations([1, 2], 1)
   assert perms == [[1], [2]]
 
@@ -63,12 +63,12 @@ pub fn all_permutations_testx() -> Nil {
     ])
 }
 
-pub fn easy_testx() -> Nil {
+pub fn easy_test() -> Nil {
   let result = day5.run_easy(sample_input)
   assert result == 4268
 }
 
 pub fn hard_test() -> Nil {
   let result = day5.run_hard(sample_input)
-  assert result == 35332647
+  assert result == 35_332_647
 }
