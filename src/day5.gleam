@@ -1,5 +1,4 @@
 import gleam/int
-import gleam/io
 import gleam/string
 import gleam/list
 import gleam/set.{type Set}
@@ -108,7 +107,7 @@ pub fn all_permutations(
   }
 }
 
-fn op_to_string(op: Op) -> String {
+pub fn op_to_string(op: Op) -> String {
   case op {
     Octal -> "[oct]"
     Backspace -> "[bksp]"
@@ -127,20 +126,33 @@ pub fn run_easy(input: String) -> Int {
     |> list.map(fn(seq) {
       let result = process(seq, [0])
       let int_strings = list.map(result, int.to_string)
-      let result = to_i(string.join(int_strings, ""))
-
-      io.println(
-        "seq:" <>
-        string.join(list.map(seq, op_to_string), ",") <>
-        "result: " <>
-        int.to_string(result)
-      )
-      result
+      to_i(string.join(int_strings, ""))
     })
     |> list.unique()
     |> int.sum()
 }
 
+pub fn run_hard_helper(results: List(List(Int)), ops: List(Op)) -> List(List(Int)) {
+  let new_results = list.flat_map(results, fn(digits) {
+    list.map(ops, fn(op) {
+      run_op(op, digits)
+    })
+  })
+  let merged = list.append(results, new_results)
+    |> list.unique()
+    |> list.filter(fn(digits) { list.length(digits) <= 4 })
+  case list.length(merged) == list.length(results) {
+    True -> merged
+    False -> run_hard_helper(merged, ops)
+  }
+}
+
 pub fn run_hard(input: String) -> Int {
-  1
+  let ops = parse(input)
+  let results = run_hard_helper([[0]], ops)
+  list.map(results, fn(digits) {
+    let int_strings = list.map(digits, int.to_string)
+    to_i(string.join(int_strings, ""))
+  })
+  |> int.sum()
 }

@@ -63,11 +63,12 @@ pub fn all_permutations_testx() -> Nil {
     ])
 }
 
-pub fn easy_test() -> Nil {
+pub fn easy_testx() -> Nil {
   let result = day5.run_easy(sample_input)
   assert result == 4268
 }
 
 pub fn hard_test() -> Nil {
-  Nil
+  let result = day5.run_hard(sample_input)
+  assert result == 35332647
 }
